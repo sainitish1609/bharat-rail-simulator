@@ -1,0 +1,253 @@
+{
+ "corridor": "deccan",
+ "title": "Kazipet – Secunderabad – Wadi: joins the Nagpur and Mumbai lines (Nagpur – Secunderabad – Mumbai)",
+ "chainageTrain": "11020 Konark Express (Bhubaneswar → Mumbai CSMT), S1",
+ "sources": [
+  {
+   "id": "S1",
+   "title": "etrain.info schedule: 11020 Konark Express (Kazipet 1024, Secunderabad 1155, Begumpet 1160, Lingampalli 1178, Tandur 1268, Seram 1301, Wadi 1339 km) — main chainage",
+   "url": "https://etrain.info/train/Konark-Express-11020/schedule"
+  },
+  {
+   "id": "S2",
+   "title": "etrain.info schedule: 17405 Krishna Express (Kazipet 603, Ghanpur 623, Jangaon 652, Aler 666, Yadadri 682, Bhongir 689 km)",
+   "url": "https://etrain.info/train/Krishna-Express-17405/schedule"
+  },
+  {
+   "id": "S3",
+   "title": "indiarailinfo timetable: 12702 Hussain Sagar Express (Vikarabad 73, Tandur 115, Seram 148, Chittapur 170, Wadi 186 km from Hyderabad)",
+   "url": "https://indiarailinfo.com/train/pdf/hussain-sagar-sf-express-12702/668/834/1018"
+  },
+  {
+   "id": "S4",
+   "title": "Wikipedia: Secunderabad Junction railway station (535.60 m, NSG-1, 10 platforms, opened 9 October 1874, fort-like front, South Central Railway, Secunderabad division)",
+   "url": "https://en.wikipedia.org/wiki/Secunderabad_Junction_railway_station"
+  },
+  {
+   "id": "S5",
+   "title": "Deccan Chronicle, 11 Sep 2022: SCR trains pace up to 130 kmph from today (Secunderabad-Kazipet-Balharshah)",
+   "url": "https://www.deccanchronicle.com/nation/in-other-news/110922/scr-trains-pace-up-to-130-kmph-from-today.html"
+  }
+ ],
+ "hubs": [
+  {
+   "code": "KZJ",
+   "name": "Kazipet Junction",
+   "hindi": "काजीपेट",
+   "regional": {
+    "script": "telugu",
+    "text": "కాజీపేట"
+   },
+   "state": "Telangana",
+   "zone": "South Central Railway",
+   "division": "Secunderabad",
+   "km": 1024,
+   "elevationM": 292,
+   "category": "NSG-3",
+   "src": [
+    "S1"
+   ]
+  },
+  {
+   "code": "SC",
+   "name": "Secunderabad Junction",
+   "hindi": "सिकंदराबाद जंक्शन",
+   "regional": {
+    "script": "telugu",
+    "text": "సికింద్రాబాద్ జంక్షన్"
+   },
+   "state": "Telangana",
+   "zone": "South Central Railway",
+   "division": "Secunderabad",
+   "km": 1155,
+   "elevationM": 535.6,
+   "category": "NSG-1",
+   "src": [
+    "S1",
+    "S4"
+   ]
+  },
+  {
+   "code": "WADI",
+   "name": "Wadi Junction",
+   "hindi": "वाडी जंक्शन",
+   "regional": {
+    "script": "kannada",
+    "text": "ವಾಡಿ ಜಂಕ್ಷನ್"
+   },
+   "state": "Karnataka",
+   "zone": "Central Railway",
+   "division": "Solapur",
+   "km": 1339,
+   "elevationM": 428,
+   "category": null,
+   "src": [
+    "S1"
+   ]
+  }
+ ],
+ "legs": [
+  {
+   "from": "KZJ",
+   "to": "SC",
+   "realKm": 131,
+   "stations": [
+    {
+     "code": "ZN",
+     "name": "Jangaon",
+     "hindi": "जनगाँव",
+     "regional": {
+      "script": "telugu",
+      "text": "జనగామ"
+     },
+     "km": 1073,
+     "src": [
+      "S2"
+     ],
+     "notes": "49 km from Kazipet (S2), put on the S1 chainage. Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "ALER",
+     "name": "Aler",
+     "hindi": "आलेर",
+     "regional": {
+      "script": "telugu",
+      "text": "ఆలేరు"
+     },
+     "km": 1087,
+     "src": [
+      "S2"
+     ],
+     "notes": "63 km from Kazipet (S2). Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "BG",
+     "name": "Bhongir",
+     "hindi": "भोंगीर",
+     "regional": {
+      "script": "telugu",
+      "text": "భువనగిరి"
+     },
+     "km": 1110,
+     "src": [
+      "S2"
+     ],
+     "notes": "86 km from Kazipet (S2). Hindi/regional spelling not checked against the station board."
+    }
+   ],
+   "double": true,
+   "electrified": true,
+   "maxKmh": 130,
+   "terrain": "Open Telangana plateau with granite hills (descriptive, not cited)",
+   "features": [],
+   "src": [
+    "S1",
+    "S2",
+    "S5"
+   ]
+  },
+  {
+   "from": "SC",
+   "to": "WADI",
+   "realKm": 184,
+   "stations": [
+    {
+     "code": "BMT",
+     "name": "Begumpet",
+     "hindi": "बेगमपेट",
+     "regional": {
+      "script": "telugu",
+      "text": "బేగంపేట"
+     },
+     "km": 1160,
+     "src": [
+      "S1"
+     ],
+     "notes": "Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "LPI",
+     "name": "Lingampalli",
+     "hindi": "लिंगमपल्ली",
+     "regional": {
+      "script": "telugu",
+      "text": "లింగంపల్లి"
+     },
+     "km": 1178,
+     "src": [
+      "S1"
+     ],
+     "notes": "Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "VKB",
+     "name": "Vikarabad Junction",
+     "hindi": "विकाराबाद जंक्शन",
+     "regional": {
+      "script": "telugu",
+      "text": "వికారాబాద్ జంక్షన్"
+     },
+     "km": 1226,
+     "src": [
+      "S1",
+      "S3"
+     ],
+     "notes": "42 km before Tandur (S3), put on the S1 chainage. Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "TDU",
+     "name": "Tandur",
+     "hindi": "तांडूर",
+     "regional": {
+      "script": "telugu",
+      "text": "తాండూరు"
+     },
+     "km": 1268,
+     "src": [
+      "S1"
+     ],
+     "notes": "Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "SEM",
+     "name": "Seram",
+     "hindi": "सेडम",
+     "regional": {
+      "script": "kannada",
+      "text": "ಸೇಡಂ"
+     },
+     "km": 1301,
+     "src": [
+      "S1"
+     ],
+     "notes": "Hindi/regional spelling not checked against the station board."
+    },
+    {
+     "code": "CT",
+     "name": "Chittapur",
+     "hindi": "चित्तापुर",
+     "regional": {
+      "script": "kannada",
+      "text": "ಚಿತ್ತಾಪುರ"
+     },
+     "km": 1323,
+     "src": [
+      "S1",
+      "S3"
+     ],
+     "notes": "16 km before Wadi (S3). Hindi/regional spelling not checked against the station board."
+    }
+   ],
+   "double": true,
+   "electrified": true,
+   "maxKmh": null,
+   "terrain": "Deccan plateau: Ananthagiri hills near Vikarabad, then black-soil country with limestone quarries (descriptive, not cited)",
+   "features": [],
+   "src": [
+    "S1",
+    "S3"
+   ],
+   "notes": "No source for the line speed found: the game uses its default (110 km/h)."
+  }
+ ]
+}

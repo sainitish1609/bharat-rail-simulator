@@ -1,0 +1,133 @@
+// Other trains on the DOWN main (running towards New Delhi, i.e. towards lower
+// route distance). Kinematic "AI drivers": accelerate to the line speed, obey
+// the same speed restrictions as the player (over the whole train length),
+// brake in time for lower limits ahead, stop at their platform — and, when the
+// def lists `halts` ([{ front, dwell }]), call at intermediate stations on the
+// down-side platform first, wait `dwell` seconds, then carry on.
+// MT2: a def may set `dir: 1` to run UP (towards higher s, front = the highest-s end) — the extra
+// slow lines use both directions. `appear: 'start'` puts it on the line at `departAt` wherever the
+// player is (for a train already running when the journey begins, far ahead); `vanish: true` takes an
+// arrived train off the line once the player is over 2.5 km away (state 'gone').
+// Pure logic — unit-tested in simulation.test.js.
+import { speedLimitFor } from './trainSimulation.js';
+
+const ACCEL = 0.35; // m/s²
+const BRAKE = 0.6; // m/s² (actual)
+const FOLLOW_M = 350; // metres kept behind the tail of a train ahead on the same line (a game assumption)
+const PLAN = 0.42; // m/s² (planning — less than actual, so they always make it)
+
+export function createAiTrains(defs, lengthOf) {
+  return defs.map((def) => ({
+    ...def,
+    length: lengthOf(def),
+    state: 'waiting', // waiting → running → arrived
+    front: def.startFront, // leading end (lowest route distance, since it runs towards s = 0)
+    speed: 0,
+    hornSounded: false,
+    dir: def.dir === 1 ? 1 : -1,
+    halts: (def.dir === 1
+      ? (def.halts ?? []).filter((h) => h.front < def.stopFront && h.front > def.startFront).sort((a, b) => a.front - b.front)
+      : (def.halts ?? []).filter((h) => h.front > def.stopFront && h.front < def.startFront).sort((a, b) => b.front - a.front)),
+    haltIndex: 0,
+    dwellLeft: 0, // > 0 while standing at an intermediate halt
+  }));
+}
+
+/**
+ * @param trains  from createAiTrains (mutated)
+ * @param dt      seconds
+ * @param t       seconds since the journey started
+ * @param ctx     { limits, playerFront }
+ */
+export function stepAiTrains(trains, dt, t, { limits, playerFront }) {
+  for (const tr of trains) {
+    const dir = tr.dir ?? -1;
+    if (tr.state === 'waiting') {
+      // Only appear while the player is far away (out of sight), or at once when asked to.
+      const away = dir < 0 ? playerFront < tr.startFront - 2500 : Math.abs(playerFront - tr.startFront) > 2500;
+      if (t >= tr.departAt && (away || tr.appear === 'start')) tr.state = 'running';
+      continue;
+    }
+    if (tr.state === 'arrived' && tr.vanish && Math.abs(playerFront - tr.front) > 2500) tr.state = 'gone';
+    if (tr.state !== 'running') continue;
+    if (tr.dwellLeft > 0) {
+      // standing at a halt (state stays 'running': it still occupies the line)
+      tr.speed = 0;
+      tr.dwellLeft -= dt;
+      if (tr.dwellLeft <= 0) {
+        tr.dwellLeft = 0;
+        tr.haltIndex++;
+      }
+      continue;
+    }
+    const halts = tr.halts ?? [];
+    while (tr.haltIndex < halts.length && dir * (tr.front - halts[tr.haltIndex].front) > 1) tr.haltIndex++; // already past it
+    const halt = halts[tr.haltIndex];
+    const stopAt = halt ? halt.front : tr.stopFront;
+
+    const lo = dir < 0 ? tr.front : tr.front - tr.length;
+    let target = Math.min(tr.maxKmh, speedLimitFor(limits, lo, lo + tr.length)) / 3.6;
+    // lower restrictions ahead (ahead = lower s going down, higher s going up)
+    for (const l of limits) {
+      const d = dir < 0 ? tr.front - l.to : l.from - tr.front;
+      if (d >= 0 && l.kmh / 3.6 < target) target = Math.min(target, Math.sqrt((l.kmh / 3.6) ** 2 + 2 * PLAN * d));
+    }
+    // the train ahead on the same line: stay a braking distance and a block's overlap behind its tail
+    for (const o of trains) {
+      if (o === tr || o.state === 'waiting' || o.state === 'gone' || (o.dir ?? -1) !== dir || (o.lat ?? null) !== (tr.lat ?? null)) continue;
+      const tail = o.front - dir * o.length;
+      if (dir * (o.front - tr.front) <= 0) continue; // behind
+      target = Math.min(target, Math.sqrt(2 * PLAN * Math.max(0, dir * (tail - tr.front) - FOLLOW_M)));
+    }
+    // stop at the platform (or the signal at the end of the line)
+    const toStop = dir * (stopAt - tr.front);
+    target = Math.min(target, Math.sqrt(2 * PLAN * Math.max(0, toStop)) + (toStop > 1 ? 0.3 : 0));
+
+    if (tr.speed < target) tr.speed = Math.min(target, tr.speed + ACCEL * dt);
+    else tr.speed = Math.max(target, tr.speed - BRAKE * dt);
+    tr.front += dir * tr.speed * dt;
+
+    if (toStop < 0.5 && tr.speed < 0.3) {
+      tr.speed = 0;
+      if (halt) tr.dwellLeft = halt.dwell ?? 30;
+      else tr.state = 'arrived';
+    }
+  }
+  return trains;
+}
+
+/** Route-distance span [min, max] occupied by a train that is on the track. */
+/**
+ * MT3: an extra line shares its main line beyond its turnouts (world/trackLayout.js: offset smoothsteps
+ * from the main over EXTRA_LINE.fan = 260 m). The tracks are clear of each other once 2.5 m apart,
+ * about 0.64 × 260 m inside each end of the diverged span (the fouling point).
+ */
+export const EXTRA_FOUL_M = 170;
+
+/**
+ * The part of a train on an extra line that still stands on its main line (before the fouling point
+ * where the line leaves, or after the one where it rejoins), as [sMin, sMax], or null.
+ * `line` = { from, to } (the fully diverged span). Signals on that main treat this part as occupying.
+ */
+export function mainSpan(tr, line, out = [0, 0]) {
+  const sp = aiSpan(tr);
+  if (!sp) return null;
+  const a = line.from - EXTRA_FOUL_M; // leaves the main here
+  const b = line.to + EXTRA_FOUL_M; // back on the main from here
+  if (sp[0] < a) {
+    out[0] = sp[0];
+    out[1] = Math.min(sp[1], a);
+    return out;
+  }
+  if (sp[1] > b) {
+    out[0] = Math.max(sp[0], b);
+    out[1] = sp[1];
+    return out;
+  }
+  return null;
+}
+
+export function aiSpan(tr) {
+  if (tr.state === 'waiting' || tr.state === 'gone') return null;
+  return tr.dir === 1 ? [tr.front - tr.length, tr.front] : [tr.front, tr.front + tr.length];
+}
